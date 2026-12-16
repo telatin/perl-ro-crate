@@ -180,27 +180,131 @@ truth, so properties this class does not model explicitly are preserved across
 a read/modify/write cycle. C<@id> and C<@type> live in the hash alongside every
 other property.
 
+=head1 CONSTRUCTOR
+
+=head2 new
+
+    my $e = RO::Crate::Entity->new(
+        id   => '@id string',       # defaults to an auto-generated "#..." id
+        type => 'File',             # scalar or arrayref of @type values
+        %other_json_ld_properties,
+    );
+
+    my $e = RO::Crate::Entity->new(properties => \%raw_jsonld_node);
+
+Any named argument other than C<id>, C<type>, C<properties> and C<crate> is
+stored as a JSON-LD property. The C<properties> hashref is shallow-copied, so
+the caller's hash is left untouched.
+
 =head1 METHODS
+
+=head2 Identity and type
 
 =over 4
 
-=item id, type, types, has_type
+=item id
 
-Identity and type accessors. C<types> always returns a list.
+=item id($new_id)
 
-=item get, set, set_default, has_property, delete_property, append, keys
+Get or set the C<@id>. The setter returns the entity for chaining.
 
-Generic property access. C<append> coerces a scalar/absent value into a list.
+=item type
+
+=item type($new_type)
+
+Get or set C<@type> (a scalar or arrayref).
+
+=item types
+
+Returns C<@type> as a list, whatever its stored shape.
+
+=item has_type($type)
+
+True if C<$type> is among the entity's types.
+
+=back
+
+=head2 Property access
+
+=over 4
+
+=item get($key)
+
+Returns the raw value of a property, or C<undef>.
+
+=item set($key, $value)
+
+Sets a property; returns the entity.
+
+=item set_default($key, $value)
+
+Sets a property only if it is currently absent or undefined; returns the entity.
+
+=item has_property($key)
+
+True if the property exists (even if undef).
+
+=item delete_property($key)
+
+Deletes and returns the property's value.
+
+=item append($key, @values)
+
+Appends one or more values to a property, coercing a scalar or absent value
+into a list as needed; returns the entity.
+
+=item keys
+
+Returns the property names, sorted.
+
+=back
+
+=head2 Linking and resolution
+
+=over 4
 
 =item link($property, $target, multi => 0|1)
 
-Store a C<{"@id"=>...}> reference to another entity.
+Stores a C<{"@id"=>...}> reference to another entity under C<$property>.
+C<$target> may be an Entity, a C<{"@id"=>...}> hashref, or a bare C<@id> string.
+With C<< multi => 1 >> the reference is appended (building a list); otherwise it
+replaces the property. Returns the entity.
 
 =item resolve($property)
 
-Follow reference-valued properties back to L<RO::Crate::Entity> objects (needs
-an owning crate).
+Follows reference-valued properties back to the L<RO::Crate::Entity> objects
+they point at, via the owning crate (returns nothing if the entity has no
+crate). Returns a list in list context, or the first match in scalar context.
 
 =back
+
+=head2 Serialisation
+
+=over 4
+
+=item as_jsonld
+
+Returns the raw JSON-LD node hashref handed to the serialiser.
+
+=item crate
+
+=item crate($crate)
+
+Get or set the owning L<RO::Crate> (held as a weak reference). Set for you when
+the entity is added to a crate.
+
+=back
+
+=head1 AUTHOR
+
+Andrea Telatin <andrea.telatin@quadram.ac.uk>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (C) 2026 Quadram Institute Bioscience
+
+This library is free software; you may redistribute it and/or modify it under
+the terms of the MIT License. See the F<LICENSE> file included with this
+distribution for the full text.
 
 =cut

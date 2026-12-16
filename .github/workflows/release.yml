@@ -1,0 +1,64 @@
+name: Release
+
+# Build the distribution and upload it to PAUSE (CPAN) when a GitHub release
+# is published. Requires two repository secrets:
+#   PAUSE_USERNAME  - your PAUSE account id
+#   PAUSE_PASSWORD  - your PAUSE password
+on:
+  release:
+    types: [ published ]
+  # Allow a manual dry run (builds + tests, skips the upload).
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    name: Build and upload to PAUSE
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Perl
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.38'
+
+      - name: Install dependencies
+        run: |
+          cpanm --notest --installdeps .
+          cpanm --notest CPAN::Uploader
+
+      - name: Build and test
+        run: |
+          perl Makefile.PL
+          make
+          make test
+
+      - name: Build distribution tarball
+        id: dist
+        run: |
+          make dist
+          tarball=$(ls -1t RO-Crate-*.tar.gz | head -n1)
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+          echo "Built $tarball"
+
+      - name: Upload to PAUSE
+        # Skip the actual upload on manual dry runs; only publish for releases.
+        if: github.event_name == 'release'
+        env:
+          PAUSE_USERNAME: ${{ secrets.PAUSE_USERNAME }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          if [ -z "$PAUSE_USERNAME" ] || [ -z "$PAUSE_PASSWORD" ]; then
+            echo "::error::PAUSE_USERNAME and PAUSE_PASSWORD secrets must be set"
+            exit 1
+          fi
+          cpan-upload \
+            --user "$PAUSE_USERNAME" \
+            --password "$PAUSE_PASSWORD" \
+            "${{ steps.dist.outputs.tarball }}"

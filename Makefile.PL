@@ -7,7 +7,7 @@ WriteMakefile(
     AUTHOR           => 'Andrea Telatin <andrea.telatin@quadram.ac.uk>',
     VERSION_FROM     => 'lib/RO/Crate.pm',
     ABSTRACT         => 'Read, build, and write RO-Crate (Research Object Crate) metadata',
-    LICENSE          => 'perl_5',
+    LICENSE          => 'mit',
     MIN_PERL_VERSION => '5.014',
     EXE_FILES        => ['bin/rocrate'],
 

@@ -196,4 +196,61 @@ and EDAM format-ontology terms, and attaches that metadata to a crate entity.
 Checksums use core L<Digest::SHA> (and L<Digest::MD5> for C<md5>), so no extra
 dependencies are required.
 
+Nothing is exported by default; request the functions you need:
+
+    use RO::Crate::Bio qw(detect annotate checksum);
+
+=head1 FUNCTIONS
+
+=over 4
+
+=item detect($path)
+
+Identifies the format of C<$path> from its filename extension, confirmed or
+supplemented by magic bytes when the file exists on disk. Compression
+extensions (C<.gz>, C<.bgz>, C<.bz2>, C<.zst>, ...) are recognised and peeled
+off first. Returns C<undef> when nothing is recognised, otherwise a hashref:
+
+    {
+        filename       => 'sample.fastq',          # basename, compression peeled
+        format         => 'fastq',                 # internal format key
+        label          => 'FASTQ',                 # display label
+        encodingFormat => 'text/x-fastq',          # IANA media type
+        edam_id        => 'format_1930',           # EDAM term id
+        edam           => 'http://edamontology.org/format_1930',
+        compression    => 'gzip',                  # or undef
+    }
+
+=item annotate($entity, $path, %opt)
+
+Detects the format of C<$path> (defaulting to the entity's C<@id>) and, when
+recognised, annotates the L<RO::Crate::Entity>: C<encodingFormat> is set to a
+list of the media type and a C<< {"@id"=>EDAM} >> reference (the RO-Crate
+convention), and C<name> is defaulted to the filename. With
+C<< compression => 1 >> a detected compression is recorded as
+C<contentCompression>. Returns the detection hashref, or C<undef> if nothing was
+recognised.
+
+=item checksum($path, $algo)
+
+Computes a digest of C<$path> and returns a two-element list of
+C<($property_name, $hex_digest)> suitable for setting on an entity, e.g.
+C<('sha256', '...')>. C<$algo> is one of C<sha1>, C<sha256> (default),
+C<sha384>, C<sha512> or C<md5>. Returns an empty list if the algorithm is
+unknown or the file cannot be read.
+
+=back
+
+=head1 AUTHOR
+
+Andrea Telatin <andrea.telatin@quadram.ac.uk>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (C) 2026 Quadram Institute Bioscience
+
+This library is free software; you may redistribute it and/or modify it under
+the terms of the MIT License. See the F<LICENSE> file included with this
+distribution for the full text.
+
 =cut

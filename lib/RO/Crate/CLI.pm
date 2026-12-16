@@ -461,6 +461,81 @@ RO::Crate::CLI - implementation of the C<rocrate> command-line tool
 =head1 DESCRIPTION
 
 Dispatches the C<rocrate> subcommands. All behaviour is exposed through
-L<RO::Crate>, so anything the CLI does can also be done from a script.
+L<RO::Crate>, so anything the CLI does can also be done from a script. The
+command-line interface itself is documented in L<rocrate>; this page covers the
+programmatic entry point.
+
+=head1 METHODS
+
+=over 4
+
+=item RO::Crate::CLI->run(@argv)
+
+Parses C<@argv> (the first element selects the subcommand) and runs it, returning
+a process exit code: C<0> on success, C<1> on a run-time error, C<2> for an
+unknown command. This is the single entry point used by the C<rocrate> script.
+
+=back
+
+=head1 COMMANDS
+
+Each maps to a C<cmd_*> handler and accepts C<-h>/C<--help>:
+
+=over 4
+
+=item init [DIR]
+
+Create a new crate (C<--name>, C<--description>, C<--license>, C<--author>
+C<ID=Name>, C<--date>, C<--spec-version>, C<--scan>, C<--force>).
+
+=item add FILE...
+
+Add file(s) or directories to a crate (C<-C>/C<--dir>, C<--checksum>,
+C<--no-detect>, C<--name>, C<--format>, C<--author>).
+
+=item person
+
+Add a person, optionally as an author (C<--orcid>/C<--id>, C<--name>,
+C<--affiliation>, C<--author>, C<-C>).
+
+=item validate [DIR]
+
+Check a crate's structure (C<--strict>, C<--quiet>).
+
+=item describe [DIR]
+
+Print a human-readable summary (alias: C<info>).
+
+=item json [DIR]
+
+Print the metadata, either the whole crate or one entity (C<--id>).
+
+=item zip [DIR]
+
+Package a crate directory into a C<.zip> (C<-C>, C<-o>/C<--out>).
+
+=item version
+
+=item help
+
+Print the version banner, or the usage summary.
+
+=back
+
+=head1 SEE ALSO
+
+L<rocrate>, L<RO::Crate>.
+
+=head1 AUTHOR
+
+Andrea Telatin <andrea.telatin@quadram.ac.uk>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (C) 2026 Quadram Institute Bioscience
+
+This library is free software; you may redistribute it and/or modify it under
+the terms of the MIT License. See the F<LICENSE> file included with this
+distribution for the full text.
 
 =cut

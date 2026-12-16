@@ -10,7 +10,7 @@ use Path::Tiny qw(path);
 use RO::Crate::Entity;
 use RO::Crate::Util qw(as_array today make_ref ref_to_id is_data_ref encode_id);
 
-our $VERSION = '0.01';
+our $VERSION = '0.0.1';
 
 # The spec versions we know how to emit. Reading is version-agnostic.
 my %CONTEXT = (
@@ -430,9 +430,241 @@ L<RO::Crate::Entity> nodes indexed by C<@id>. Because each entity keeps its raw
 JSON-LD hash, properties this module does not model are preserved across a
 read/modify/write cycle, so you can safely edit crates produced by other tools.
 
+=head1 CONSTRUCTOR
+
+=head2 new
+
+    my $crate = RO::Crate->new(%args);
+
+Creates a new crate, pre-populated with the two mandatory entities every
+conforming crate must have: the metadata descriptor (C<@id>
+C<ro-crate-metadata.json>) and the root dataset (C<@id> C<./>). Recognised
+arguments, all optional:
+
+=over 4
+
+=item * C<name> - human-readable name of the root dataset (default C<My RO-Crate>).
+
+=item * C<description> - free-text description of the root dataset.
+
+=item * C<license> - a license; see C<set_license> for accepted forms.
+
+=item * C<datePublished> - ISO-8601 date; defaults to today (UTC).
+
+=item * C<version> - RO-Crate spec version to emit: C<1.0>, C<1.1> (default),
+C<1.2> or C<1.3>. This sets the C<@context> and C<conformsTo> URIs.
+
+=item * C<base_dir> - the on-disk directory associated with the crate, when
+known. Usually set for you by C<load> and C<write>.
+
+=back
+
+=head1 METHODS
+
+=head2 Graph primitives
+
+=over 4
+
+=item add_entity($thing, %opt)
+
+Adds an entity to the graph and returns it. C<$thing> may be an
+L<RO::Crate::Entity>, a hashref of JSON-LD properties, or a bare C<@id> string.
+By default a duplicate C<@id> is fatal; pass C<< replace => 1 >> to overwrite
+the stored object in place, or C<< merge => 1 >> to merge the new properties
+into the existing entity (returning that existing entity).
+
+=item get_entity($id)
+
+Returns the L<RO::Crate::Entity> with the given C<@id>, or C<undef>. C<$id> may
+be a string, a C<< {"@id"=>...} >> reference, or an Entity.
+
+=item has_entity($id)
+
+True if an entity with that C<@id> is present.
+
+=item remove_entity($id)
+
+Removes and returns the entity with that C<@id>, or C<undef> if absent.
+
+=item entities
+
+Returns all entities in a stable order: the metadata descriptor first, then the
+root dataset, then everything else in insertion order. This is the order used
+for serialisation.
+
+=item count
+
+Number of entities in the graph.
+
+=back
+
+=head2 Distinguished entities
+
+=over 4
+
+=item metadata_descriptor
+
+Returns the metadata descriptor entity (C<ro-crate-metadata.json>, or the legacy
+C<.jsonld> name), or C<undef>.
+
+=item root
+
+Returns the root data entity (the C<Dataset> the descriptor points at via
+C<about>), or C<undef>.
+
+=item root_id
+
+Returns the C<@id> of the root data entity (C<./> by default).
+
+=back
+
+=head2 Classification
+
+=over 4
+
+=item data_entities
+
+Returns the data entities: every entity the root dataset references through
+C<hasPart>.
+
+=item contextual_entities
+
+Returns the contextual entities: everything that is not the descriptor, the
+root, or a data entity (people, organizations, licenses, and so on).
+
+=back
+
+=head2 High-level builders
+
+Each builder returns the L<RO::Crate::Entity> it created (or merged into), so
+calls can be chained with the entity's own methods.
+
+=over 4
+
+=item add_file($path, %props)
+
+Adds a C<File> data entity and links it into the root's C<hasPart>. The C<@id>
+is derived from C<$path> (percent-encoded) unless you pass an explicit
+C<< id => ... >>. Any remaining C<%props> become JSON-LD properties.
+
+=item add_dataset($path, %props)
+
+Like C<add_file> but adds a C<Dataset> (directory) data entity; a trailing
+slash is added to the C<@id> when appropriate.
+
+=item add_person($id, %props)
+
+Adds (or merges) a C<Person> contextual entity. C<$id> is typically an ORCID
+URL.
+
+=item add_organization($id, %props)
+
+Adds (or merges) an C<Organization> contextual entity, e.g. a ROR URL.
+
+=item add_contextual_entity($id, $type, %props)
+
+Adds (or merges) a contextual entity of an arbitrary C<$type>.
+
+=item set_license($license)
+
+Sets the root dataset's C<license>. If C<$license> is an Entity or a
+C<< {"@id"=>...} >> hashref it is stored as a reference; if it is a URL (or a
+C<urn:>) a C<< {"@id"=>...} >> reference is stored and a stub C<CreativeWork>
+contextual entity is created for it; any other string (e.g. an SPDX id) is
+stored verbatim. Returns the crate.
+
+=back
+
+=head2 Metadata helpers
+
+=over 4
+
+=item name, description, date_published
+
+Get or set the corresponding property on the root dataset. Called with no
+argument they return the current value; called with one they set it and return
+it.
+
+=back
+
+=head2 Serialisation
+
+=over 4
+
+=item to_jsonld
+
+Returns the crate as a Perl hashref with C<@context> and C<@graph> keys
+(flattened JSON-LD).
+
+=item to_json
+
+Returns the crate as a canonical, pretty-printed JSON string (UTF-8).
+
+=item write($dir, %opt)
+
+Writes C<ro-crate-metadata.json> into C<$dir> (creating the directory if
+needed), sets C<base_dir>, and returns the path written. C<$dir> defaults to
+the crate's C<base_dir>. Options:
+
+=over 4
+
+=item * C<< with_size => 1 >> - stat each local data file and set its
+C<contentSize>.
+
+=item * C<< checksum => 'sha256' >> - compute a digest of each local data file
+and record it (also C<sha1>, C<sha384>, C<sha512>, C<md5>).
+
+=back
+
+=back
+
+=head2 Reading
+
+=over 4
+
+=item RO::Crate->load($target, %opt)
+
+Loads a crate from a metadata file, or from a directory containing one, and
+sets C<base_dir>. Returns a new C<RO::Crate>.
+
+=item RO::Crate->from_json($json, %opt)
+
+Parses a JSON string into a crate.
+
+=item RO::Crate->from_jsonld($hashref, %opt)
+
+Builds a crate from an already-decoded JSON-LD hashref (with C<@graph>). The
+spec version is inferred from the descriptor's C<conformsTo> when recognisable.
+
+=back
+
+=head2 Validation
+
+=over 4
+
+=item validate(%opt)
+
+Validates the crate's structure and returns a list of L<RO::Crate::Issue>
+objects (empty when clean). Delegates to L<RO::Crate::Validator>; see there for
+options such as C<base_dir>.
+
+=back
+
 =head1 SEE ALSO
 
 L<RO::Crate::Entity>, L<RO::Crate::Validator>, L<RO::Crate::Bio>,
 the C<rocrate> command-line tool, and L<https://www.researchobject.org/ro-crate/>.
+
+=head1 AUTHOR
+
+Andrea Telatin <andrea.telatin@quadram.ac.uk>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (C) 2026 Quadram Institute Bioscience
+
+This library is free software; you may redistribute it and/or modify it under
+the terms of the MIT License. See the F<LICENSE> file included with this
+distribution for the full text.
 
 =cut

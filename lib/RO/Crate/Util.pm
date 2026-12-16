@@ -86,7 +86,63 @@ RO::Crate::Util - internal helpers for RO::Crate
 
 =head1 DESCRIPTION
 
-Small, dependency-free utility functions used across the distribution.
-Not part of the public API; subject to change.
+Small, dependency-free utility functions used across the distribution. Nothing
+is exported by default. These are B<not part of the public API> and may change
+without notice; they are documented here only as an aid to maintainers.
+
+=head1 FUNCTIONS
+
+=over 4
+
+=item as_array($value)
+
+Normalises a JSON-LD value (scalar, arrayref or undef) into a flat list.
+
+=item encode_id($string)
+
+Percent-encodes a path or string for use as a relative RO-Crate C<@id>,
+preserving characters that are legal and meaningful in an identifier.
+
+=item looks_like_uri($string)
+
+True when the string is an absolute URI (has a C<scheme:>); a bare C<#fragment>
+is not treated as a URI.
+
+=item is_data_ref($string)
+
+True when the string looks like a reference to a local data entity / file: not
+an absolute URI and not a bare fragment.
+
+=item today
+
+Returns today's date (UTC) as C<YYYY-MM-DD>.
+
+=item now_iso
+
+Returns the current time (UTC) as an ISO-8601 C<YYYY-MM-DDTHH:MM:SSZ> string.
+
+=item ref_to_id($x)
+
+Extracts the C<@id> from a C<< {"@id"=>...} >> reference node, an
+L<RO::Crate::Entity>, or a plain string.
+
+=item make_ref($x)
+
+Builds a C<< {"@id"=>...} >> reference node from an Entity, hashref or string,
+or C<undef> if no id can be found.
+
+=back
+
+=head1 AUTHOR
+
+Andrea Telatin <andrea.telatin@quadram.ac.uk>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (C) 2026 Quadram Institute Bioscience
+
+This library is free software; you may redistribute it and/or modify it under
+the terms of the MIT License. See the F<LICENSE> file included with this
+distribution for the full text.
 
 =cut

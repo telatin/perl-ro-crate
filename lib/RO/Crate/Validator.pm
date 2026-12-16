@@ -193,4 +193,71 @@ of L<RO::Crate::Issue> objects, each stringifying to a readable line.
 This is not a JSON-LD or SHACL validator; profile-specific rules belong in
 profile modules.
 
+=head1 METHODS
+
+=over 4
+
+=item RO::Crate::Validator->validate($crate, %opt)
+
+Runs every structural check against C<$crate> and returns the issues found: a
+list in list context, or an arrayref in scalar context. An empty result means
+the crate passed every check. Options:
+
+=over 4
+
+=item * C<< base_dir => $dir >> - directory to resolve data-entity files
+against when checking that described files exist on disk. Defaults to the
+crate's own C<base_dir>; if neither is set, the on-disk check is skipped.
+
+=back
+
+The checks performed are: a metadata descriptor of C<@type> C<CreativeWork>
+with C<conformsTo> and C<about>; a root C<Dataset> carrying the recommended
+C<name>, C<description>, C<datePublished> (ISO-8601) and C<license>; every
+entity having a C<@type>; resolvable C<hasPart> references; and the presence of
+described data files on disk.
+
+=back
+
+=head1 RO::Crate::Issue
+
+C<validate> returns objects of this class. Each represents one finding and
+stringifies (via overloaded C<"">) to a readable one-line report such as
+C<< WARNING [./] root is missing a 'license' >>.
+
+=over 4
+
+=item severity
+
+The severity: C<error>, C<warning> or C<notice>.
+
+=item id
+
+The C<@id> of the offending entity, or C<undef> when the issue is not tied to a
+specific entity.
+
+=item message
+
+The human-readable description of the issue.
+
+=item is_error
+
+=item is_warning
+
+Convenience predicates for the two most significant severities.
+
+=back
+
+=head1 AUTHOR
+
+Andrea Telatin <andrea.telatin@quadram.ac.uk>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (C) 2026 Quadram Institute Bioscience
+
+This library is free software; you may redistribute it and/or modify it under
+the terms of the MIT License. See the F<LICENSE> file included with this
+distribution for the full text.
+
 =cut

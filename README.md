@@ -107,4 +107,7 @@ tested. Planned next:
 
 ## License
 
-Same terms as Perl itself.
+MIT License. Copyright (C) 2026 Quadram Institute Bioscience. See the
+[LICENSE](LICENSE) file for details.
+
+Author: Andrea Telatin.
