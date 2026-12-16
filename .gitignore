@@ -1,2 +1,18 @@
+# reference checkouts used only for interop testing
 ro-crate/
 ro-crate-py/
+
+# build artifacts
+/blib/
+/Makefile
+/Makefile.old
+/pm_to_blib
+/MYMETA.*
+/RO-Crate-*
+*.tar.gz
+*.zip
+
+# editor / OS cruft
+*.bak
+*.swp
+.DS_Store
