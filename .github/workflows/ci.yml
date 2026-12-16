@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+# Use bash everywhere (git-bash is present on the Windows runner) so the test
+# steps are identical across operating systems.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: Perl on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # One Linux and one Windows runner; macOS is intentionally skipped.
+        os: [ ubuntu-latest, windows-latest ]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Perl
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.38'
+
+      - name: Perl version
+        run: perl -V
+
+      # Install only mandatory (runtime + test) dependencies. The optional
+      # 'https'/'yaml' features are left out on purpose, so CI also proves the
+      # distribution builds and passes without them.
+      - name: Install dependencies
+        run: cpanm --notest --installdeps .
+
+      - name: Build
+        run: perl Makefile.PL
+
+      - name: Test
+        run: prove --lib --recurse --verbose t
