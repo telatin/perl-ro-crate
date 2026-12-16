@@ -1,0 +1,8 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+use RO::Crate::CLI;
+
+# Thin wrapper: all logic lives in RO::Crate::CLI so it is testable and
+# re-usable from other scripts.
+exit RO::Crate::CLI->run(@ARGV);
