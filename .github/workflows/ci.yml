@@ -6,12 +6,12 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Use bash everywhere (git-bash is present on the Windows runner) so the test
-# steps are identical across operating systems.
-defaults:
-  run:
-    shell: bash
-
+# Each OS uses its native default shell (bash on Linux, pwsh on Windows).
+# Do NOT force git-bash on the Windows runner: under MSYS path translation,
+# cpanm's forked "is this module installed?" checks are corrupted, so it
+# wrongly reports core toolchain modules (ExtUtils::MakeMaker, Pod::Man) as
+# "not installed" and bails out of `--installdeps`. Every run step below is a
+# plain external command that behaves identically in both shells.
 jobs:
   test:
     name: Perl on ${{ matrix.os }}
@@ -20,11 +20,9 @@ jobs:
       fail-fast: false
       matrix:
         # One Linux and one Windows runner; macOS is intentionally skipped.
-        # On Windows the action's default (self-built) Perl ships a toolchain
-        # that mis-detects core dual-life modules, so `cpanm --installdeps`
-        # tries to upgrade ExtUtils::MakeMaker and then wrongly reports it (and
-        # Pod::Man) as "not installed", bailing out. Strawberry Perl ships a
-        # working toolchain and gmake, which avoids that bootstrap failure.
+        # On Windows use Strawberry Perl: it ships a complete, well-tested
+        # toolchain (gcc + gmake) and is the distribution the setup action
+        # documents for Windows.
         include:
           - os: ubuntu-latest
             distribution: default
