@@ -20,7 +20,16 @@ jobs:
       fail-fast: false
       matrix:
         # One Linux and one Windows runner; macOS is intentionally skipped.
-        os: [ ubuntu-latest, windows-latest ]
+        # On Windows the action's default (self-built) Perl ships a toolchain
+        # that mis-detects core dual-life modules, so `cpanm --installdeps`
+        # tries to upgrade ExtUtils::MakeMaker and then wrongly reports it (and
+        # Pod::Man) as "not installed", bailing out. Strawberry Perl ships a
+        # working toolchain and gmake, which avoids that bootstrap failure.
+        include:
+          - os: ubuntu-latest
+            distribution: default
+          - os: windows-latest
+            distribution: strawberry
 
     steps:
       - name: Checkout
@@ -30,6 +39,7 @@ jobs:
         uses: shogo82148/actions-setup-perl@v1
         with:
           perl-version: '5.38'
+          distribution: ${{ matrix.distribution }}
 
       - name: Perl version
         run: perl -V
