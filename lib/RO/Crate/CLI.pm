@@ -7,7 +7,7 @@ use Path::Tiny qw(path);
 use RO::Crate;
 use RO::Crate::Bio qw(detect annotate);
 
-our $VERSION = '0.01';
+our $VERSION = '0.0.1';
 
 # ---------------------------------------------------------------------------
 # Single-dispatcher command-line front end for RO::Crate:

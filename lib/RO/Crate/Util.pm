@@ -5,7 +5,7 @@ use warnings;
 use POSIX qw(strftime);
 use Exporter qw(import);
 
-our $VERSION = '0.01';
+our $VERSION = '0.0.1';
 
 our @EXPORT_OK = qw(
     as_array

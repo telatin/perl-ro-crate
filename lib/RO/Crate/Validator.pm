@@ -5,7 +5,7 @@ use warnings;
 use Path::Tiny qw(path);
 use RO::Crate::Util qw(as_array ref_to_id is_data_ref);
 
-our $VERSION = '0.01';
+our $VERSION = '0.0.1';
 
 # ---------------------------------------------------------------------------
 # Structural validation of the RO-Crate model. This is deliberately *not* a

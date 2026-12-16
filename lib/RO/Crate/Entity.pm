@@ -6,7 +6,7 @@ use Moo;
 use Scalar::Util qw(blessed weaken);
 use RO::Crate::Util qw(as_array make_ref ref_to_id);
 
-our $VERSION = '0.01';
+our $VERSION = '0.0.1';
 
 # ---------------------------------------------------------------------------
 # An entity is a node in the flattened RO-Crate @graph. The raw JSON-LD hash
