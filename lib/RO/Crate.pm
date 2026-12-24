@@ -10,7 +10,7 @@ use Path::Tiny qw(path);
 use RO::Crate::Entity;
 use RO::Crate::Util qw(as_array today make_ref ref_to_id is_data_ref encode_id);
 
-our $VERSION = '0.0.1';
+our $VERSION = '0.0.2';
 
 # The spec versions we know how to emit. Reading is version-agnostic.
 my %CONTEXT = (
